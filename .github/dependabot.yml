@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: terraform
+    directories:
+      - /modules/*
+      - /examples/*
+    schedule:
+      interval: monthly
+    groups:
+      azurerm:
+        patterns: ["hashicorp/azurerm"]
+    ignore:
+      # Major provider upgrades need code changes and a reviewed plan.
+      - dependency-name: hashicorp/azurerm
+        update-types: ["version-update:semver-major"]
