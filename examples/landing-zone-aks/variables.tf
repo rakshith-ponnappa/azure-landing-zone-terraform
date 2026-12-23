@@ -27,7 +27,7 @@ variable "workload" {
 }
 
 variable "environment" {
-  description = "Environment short name (dev, tst, prd)."
+  description = "Environment short name accepted by the naming module (dev, test, qa, uat, stg, prod, sbx or plat)."
   type        = string
   default     = "dev"
 }
