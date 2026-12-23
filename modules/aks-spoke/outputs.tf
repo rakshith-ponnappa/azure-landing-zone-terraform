@@ -30,7 +30,7 @@ output "cluster_identity_principal_id" {
 
 output "kubelet_identity_object_id" {
   description = "Object ID of the kubelet identity (grant AcrPull to it on your registry)."
-  value       = azurerm_kubernetes_cluster.this.kubelet_identity[0].object_id
+  value       = one(azurerm_kubernetes_cluster.this.kubelet_identity[*].object_id)
 }
 
 output "user_node_pool_ids" {

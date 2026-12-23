@@ -25,9 +25,14 @@ variable "node_resource_group_name" {
 }
 
 variable "kubernetes_version" {
-  description = "Kubernetes version (minor, e.g. \"1.33\"). Null uses the AKS default. Patch upgrades follow automatic_upgrade_channel."
+  description = "Kubernetes version at creation (minor, e.g. \"1.36\"). Null uses the AKS default. Later changes are ignored; see docs/aks-lifecycle.md for upgrades."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.kubernetes_version == null ? true : can(regex("^1\\.[0-9]{2}(\\.[0-9]+)?$", var.kubernetes_version))
+    error_message = "kubernetes_version must look like 1.36 or 1.36.2."
+  }
 }
 
 variable "sku_tier" {

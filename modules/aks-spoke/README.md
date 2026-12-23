@@ -28,7 +28,7 @@ module "aks_spoke" {
 | `location` | Azure region. | yes |
 | `resource_group_name` | Existing resource group for the cluster (e.g. a workload group created by lz-vending). | yes |
 | `node_resource_group_name` | Name of the AKS-managed node resource group. Null lets AKS choose. | no |
-| `kubernetes_version` | Kubernetes version (minor, e.g. "1.33"). Null uses the AKS default. Patch upgrades follow automatic_upgrade_channel. | no |
+| `kubernetes_version` | Kubernetes version at creation (minor, e.g. "1.36"). Null uses the AKS default. Later changes are ignored; see [AKS lifecycle](../../docs/aks-lifecycle.md) for upgrades. | no |
 | `sku_tier` | AKS control-plane tier: Free (dev only), Standard (uptime SLA) or Premium (LTS). | no |
 | `subnet_id` | Spoke subnet for the node pools (e.g. lz-vending's subnet_ids["snet-aks-nodes"]). | yes |
 | `private_cluster` | Private API server settings. - `enabled` keeps the API server off the internet (private endpoint in the node subnet). - `private_dns_zone_id` is "System" (AKS-managed zone), "None", or the ID of a central privatelink.<region>.azmk8s.io zone in the hub. A custom zone ID gets the Private DNS Zone Contributor role for the cluster identity. | no |
