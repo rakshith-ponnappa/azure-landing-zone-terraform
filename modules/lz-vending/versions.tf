@@ -4,7 +4,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.81"
+      version = "~> 5.16"
       # azurerm      => the landing zone (spoke) subscription
       # azurerm.hub  => the connectivity subscription that owns the hub VNet
       configuration_aliases = [azurerm.hub]
