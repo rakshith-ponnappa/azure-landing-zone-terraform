@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rakshith-ponnappa/azure-landing-zone-terraform/actions/workflows/ci.yml/badge.svg)](https://github.com/rakshith-ponnappa/azure-landing-zone-terraform/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6-7B42BC?logo=terraform&logoColor=white)
-![azurerm](https://img.shields.io/badge/azurerm-~%3E4.65-0078D4?logo=microsoftazure&logoColor=white)
+![azurerm](https://img.shields.io/badge/azurerm-~%3E4.81-0078D4?logo=microsoftazure&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 An **opinionated, CAF-aligned Azure landing zone in Terraform**: management groups and policy,
@@ -132,17 +132,38 @@ Deploy in this order:
 |---|---|
 | fmt | `terraform fmt -check -recursive` |
 | validate | `terraform init -backend=false` and `terraform validate` for each example |
+| test | `terraform test` for `naming`, `lz-vending` and `aks-spoke`, plan-only with a mocked provider (no Azure credentials) |
 | tflint | Terraform and azurerm lint rules |
 | checkov | Policy-as-code security scan (soft-fail, results in the job summary) |
 
+Run a module's tests locally with Terraform 1.7 or newer (the first release with provider mocks):
+
+```sh
+cd modules/lz-vending
+terraform init -backend=false && terraform test
+```
+
 A commented-out `plan` job shows the OIDC login (`azure/login` with `client-id`, `tenant-id` and
 `subscription-id`) for wiring the repo to a real tenant.
+
+## Provider version
+
+The modules pin `azurerm ~> 4.81`. Provider 5.x is not adopted yet: `terraform validate` against 5.16
+fails on `service_endpoints` in `azurerm_subnet` (`connectivity`, `lz-vending`) and on the
+`azurerm_private_dns_zone_virtual_network_link` arguments, which now take `private_dns_zone_id`.
+Move to 5.x as its own change, with a plan reviewed against a real tenant.
+
+## AKS versions and ingress
+
+[`docs/aks-lifecycle.md`](docs/aks-lifecycle.md) lists the current AKS support dates, explains how this
+module handles upgrades, and covers the managed NGINX retirement and the Gateway API replacement.
 
 ## Repository layout
 
 ```text
 modules/        naming, tagging, management, connectivity, governance, identity, lz-vending, aks-spoke
 examples/       platform (deploy first) and landing-zone-aks (one per application)
+docs/           AKS version, upgrade and ingress notes
 .github/        CI workflow
 ```
 
@@ -152,7 +173,8 @@ examples/       platform (deploy first) and landing-zone-aks (one per applicatio
 - [ ] Virtual WAN connectivity option
 - [ ] Defender for Cloud plans and a Microsoft Sentinel workspace option
 - [ ] Policy initiative for AKS (pod security baseline, allowed registries)
-- [ ] Terratest or `terraform test` suites for the modules
+- [ ] `terraform test` suites for the remaining modules (`naming`, `lz-vending` and `aks-spoke` are covered)
+- [ ] Migrate to azurerm 5.x (see [Provider version](#provider-version))
 
 ## Acknowledgements
 
